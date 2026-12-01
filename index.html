@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>众星与宝石</title>
+<style>
+:root{
+  --bg:#f7f3ec;--paper:#fffdf8;--ink:#2b2622;--muted:#6f655b;--line:#e4dccf;
+  --accent:#8a3b2e;--accent-soft:#f3e4dc;--gold:#a8812f;--gold-soft:#f5ecd6;
+  --blue:#2f5d73;--blue-soft:#e1edf2;--shadow:0 1px 3px rgba(60,40,20,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1917;--paper:#24211e;--ink:#ece6dd;--muted:#a89e92;--line:#3a352f;
+    --accent:#e08a74;--accent-soft:#3a2722;--gold:#d8b062;--gold-soft:#352d1d;
+    --blue:#8cc2d8;--blue-soft:#1f2e35;--shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1917;--paper:#24211e;--ink:#ece6dd;--muted:#a89e92;--line:#3a352f;
+  --accent:#e08a74;--accent-soft:#3a2722;--gold:#d8b062;--gold-soft:#352d1d;
+  --blue:#8cc2d8;--blue-soft:#1f2e35;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;
+  font-size:17px;line-height:1.85;-webkit-text-size-adjust:100%}
+.sans{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif}
+header.hero{padding:56px 16px 36px;text-align:center;border-bottom:1px solid var(--line);background:var(--paper)}
+.hero .kicker{letter-spacing:.3em;color:var(--gold);font-size:14px}
+.hero h1{font-size:clamp(26px,6vw,40px);margin:.3em 0 .2em;line-height:1.35;color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .reading{color:var(--muted);font-size:15px}
+.hero blockquote{max-width:640px;margin:22px auto 0;padding:14px 18px;border-left:3px solid var(--accent);
+  background:var(--accent-soft);text-align:left;border-radius:0 8px 8px 0;font-size:16px}
+nav.tabs{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px}
+nav.tabs button{font:inherit;font-size:15px;border:1px solid transparent;background:none;color:var(--muted);
+  padding:7px 16px;border-radius:999px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.theme-btn{position:absolute;right:12px;top:12px;font-size:13px;border:1px solid var(--line);background:var(--paper);
+  color:var(--muted);border-radius:999px;padding:4px 10px;cursor:pointer}
+main{max-width:820px;margin:0 auto;padding:24px 16px 80px}
+section.panel{display:none}
+section.panel.active{display:block}
+h2{font-size:26px;margin:32px 0 12px;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:21px;margin:30px 0 10px}
+h4{font-size:18px;margin:22px 0 6px;color:var(--blue)}
+p{margin:.6em 0}
+.ref{color:var(--muted);font-size:.88em;white-space:nowrap}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}
+.key{background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:12px;padding:14px 18px;margin:16px 0}
+.key strong{color:var(--gold)}
+.quote{border-left:3px solid var(--blue);background:var(--blue-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:18px 0}
+.flow span{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px}
+.flow span.hl{background:var(--accent);color:#fff;border-color:var(--accent)}
+.flow i{font-style:normal;color:var(--muted)}
+.tbl{width:100%;overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--paper);border-radius:10px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--ink);font-weight:600;white-space:nowrap}
+ol,ul{padding-left:1.4em;margin:.5em 0}
+li{margin:.25em 0}
+/* outline tree */
+.outline{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 16px 10px;margin:16px 0}
+.outline details{margin:6px 0}
+.outline summary{cursor:pointer;font-weight:600;padding:6px 0;list-style:none}
+.outline summary::-webkit-details-marker{display:none}
+.outline summary::before{content:"▸";display:inline-block;width:1.1em;color:var(--accent);transition:transform .15s}
+.outline details[open]>summary::before{transform:rotate(90deg)}
+.outline .lv1{font-size:18px;color:var(--accent)}
+.outline ul{list-style:none;padding-left:1.2em;border-left:1px dashed var(--line);margin-left:.4em}
+.outline li{font-size:15.5px}
+.num{display:inline-block;min-width:1.8em;color:var(--gold);font-weight:600}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--blue-soft);color:var(--blue);margin-left:6px;vertical-align:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.two{grid-template-columns:1fr}body{font-size:16px}h2{font-size:23px}}
+.qlist li{margin:.6em 0}
+.prayer{background:var(--paper);border:1px dashed var(--accent);border-radius:12px;padding:16px 18px;font-size:16.5px}
+.verse{margin:10px 0;padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.verse b{color:var(--accent);margin-right:6px}
+td[rowspan]{vertical-align:middle}
+.verse.hide-text .vt{filter:blur(5px);cursor:pointer;transition:filter .2s}
+.verse.hide-text .vt.show{filter:none}
+.tool{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+/* diagrams */
+.dwrap{overflow-x:auto;margin:16px 0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.dwrap .cap{font-size:13px;color:var(--muted);text-align:center;margin:4px 0 0}
+svg.d{width:100%;min-width:480px;height:auto;display:block}
+svg.d.narrow{min-width:360px;max-width:560px;margin:0 auto}
+.d text{fill:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:15px}
+.d .c{text-anchor:middle}
+.d .b{font-weight:700}
+.d .big{font-size:20px}
+.d .sm{font-size:12.5px;fill:var(--muted)}
+.d .ta{fill:var(--accent)} .d .tg{fill:var(--gold)} .d .tb{fill:var(--blue)} .d .tw{fill:#fff}
+.d .box{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
+.d .bA{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.d .bG{fill:var(--gold-soft);stroke:var(--gold);stroke-width:2}
+.d .bB{fill:var(--blue-soft);stroke:var(--blue);stroke-width:1.5}
+.d .bM{fill:var(--bg);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+.d .ln{stroke:var(--muted);stroke-width:1.6;fill:none}
+.d .ar{stroke:var(--muted);stroke-width:1.8;fill:none;marker-end:url(#ah)}
+.d .arA{stroke:var(--accent);stroke-width:2.2;fill:none;marker-end:url(#ahA)}
+.d .arG{stroke:var(--gold);stroke-width:2.2;fill:none;marker-end:url(#ahG)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 16px 40px}
+.toTop{position:fixed;right:14px;bottom:16px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:var(--paper);color:var(--accent);font-size:18px;cursor:pointer;box-shadow:var(--shadow)}
+@media print{
+  nav.tabs,.theme-btn,.toTop,.tool{display:none!important}
+  section.panel{display:block!important;page-break-before:always}
+  section.panel:first-of-type{page-break-before:auto}
+  body{background:#fff;font-size:12pt}
+  .outline details{display:block}
+  .outline details>*{display:block}
+  .verse.hide-text .vt{filter:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+    <marker id="ahG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gold)"/></marker>
+  </defs>
+</svg>
+<header class="hero" style="position:relative">
+  <button class="theme-btn sans" id="themeBtn" type="button">深色</button>
+  <div class="kicker sans">夏季训练 · 第十一篇</div>
+  <h1><em>众星</em>、<em>男孩子</em>、<em>初熟的果子</em>、<em>庄稼</em><br>以及<em>碧玉</em>和其他宝石</h1>
+  <div class="reading">读经：启一20，二1，十二1~11，十四1~5，二一9~11、18~21</div>
+  <blockquote>“论到你所看见在我右手中的七星，和七个金灯台的奥秘：那七星就是七个召会的使者，七灯台就是七个召会。”<span class="ref">——启一20</span></blockquote>
+</header>
+
+<nav class="tabs sans" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="a">鸟瞰思路</button>
+  <button role="tab" aria-selected="false" data-tab="b">真理研读</button>
+  <button role="tab" aria-selected="false" data-tab="c">负担应用</button>
+</nav>
+
+<main>
+
+<!-- ================= 鸟瞰思路 ================= -->
+<section class="panel active" id="a">
+  <h2>一、鸟瞰思路</h2>
+
+  <h3>本篇的特点</h3>
+  <div class="key"><strong>指向将来：</strong>第五篇的活石和羊，指明我们<b>现在</b>的所是；本篇的五个象征都出自启示录，指向我们<b>将来</b>的所是，指明我们正在往哪里去。一面今天就要经历其实际，一面清楚我们作为信徒的方向。</div>
+  <div class="quote">“得胜”乃是“神经纶中神奇的平常事”。这一切该是我们正在经历的过程，也该是基督徒最正常的情形。</div>
+
+  <h3>五个象征的时间线</h3>
+  <div class="dwrap">
+  <svg class="d" viewBox="0 0 620 260" role="img" aria-label="五个象征时间线">
+    <rect class="bG" x="38" y="30" width="104" height="90" rx="10"/>
+    <text class="c b big tg" x="90" y="60">众星</text>
+    <text class="c sm" x="90" y="84">黑暗中发光</text><text class="c sm" x="90" y="102">启一20</text>
+    <rect class="bA" x="153" y="30" width="104" height="90" rx="10"/>
+    <text class="c b big ta" x="205" y="60">男孩子</text>
+    <text class="c sm" x="205" y="84">被提到宝座</text><text class="c sm" x="205" y="102">启十二5</text>
+    <rect class="bA" x="268" y="30" width="104" height="90" rx="10"/>
+    <text class="c b ta" x="320" y="58" style="font-size:17px">初熟的果子</text>
+    <text class="c sm" x="320" y="84">被提到锡安</text><text class="c sm" x="320" y="102">启十四1~5</text>
+    <rect class="box" x="388" y="30" width="104" height="90" rx="10"/>
+    <text class="c b big" x="440" y="60">庄稼</text>
+    <text class="c sm" x="440" y="84">灾末被收割</text><text class="c sm" x="440" y="102">启十四14~16</text>
+    <rect class="bB" x="503" y="30" width="104" height="90" rx="10"/>
+    <text class="c b tb" x="555" y="58" style="font-size:17px">碧玉和宝石</text>
+    <text class="c sm" x="555" y="84">新耶路撒冷</text><text class="c sm" x="555" y="102">启二一</text>
+    <path class="ln" d="M90 120 V204 M205 120 L230 204 M320 120 L230 204 M440 120 V204 M555 120 V204" style="stroke-dasharray:3 3"/>
+    <path class="ln" d="M20 210 H604"/>
+    <rect x="262" y="203" width="160" height="14" rx="3" style="fill:var(--muted);opacity:.3"/>
+    <circle cx="90" cy="210" r="6" style="fill:var(--gold)"/>
+    <circle cx="230" cy="210" r="6" style="fill:var(--accent)"/>
+    <circle cx="440" cy="210" r="6" style="fill:var(--ink)"/>
+    <circle cx="555" cy="210" r="6" style="fill:var(--blue)"/>
+    <text class="c sm" x="90" y="238">今天 · 召会堕落时期</text>
+    <text class="c sm" x="230" y="238">灾前被提</text>
+    <text class="c sm" x="342" y="238">大灾难</text>
+    <text class="c sm" x="440" y="238">主公开来临</text>
+    <text class="c sm" x="555" y="238">永世</text>
+  </svg>
+  <p class="cap">今天作发光的星 → 作男孩子、初熟的果子被提 → 大体信徒作庄稼被收割 → 终极完成于新耶路撒冷</p>
+  </div>
+
+  <h3>纲目结构（可点击展开）</h3>
+  <div class="outline">
+    <details open>
+      <summary class="lv1">壹　众星：召会堕落时发光，担负耶稣的活见证</summary>
+      <ul>
+        <li><span class="num">一</span>基督是从雅各而出的星，也是给得胜者的晨星</li>
+        <li><span class="num">二</span>忠信跟随基督者是发光的众活星</li>
+        <li><details><summary><span class="num">三~八</span>活星的六个特征</summary>
+          <ul>
+            <li><span class="num">三</span>跟随基督属天、活的、今日并即时的异象</li>
+            <li><span class="num">四</span>颂赞神并祝福神的子民</li>
+            <li><span class="num">五</span>留意申言者的话，晨星在心里出现</li>
+            <li><span class="num">六</span>享受七倍加强的灵，加倍地活而发光</li>
+            <li><span class="num">七</span>作众召会的使者，分赐新鲜的基督</li>
+            <li><span class="num">八</span>心中定大志、设大谋，从轨道与神一同争战</li>
+          </ul></details></li>
+        <li><details><summary><span class="num">九</span>提防“流荡的星”：七种损毁召会的人</summary>
+          <ul>
+            <li><span class="num">1</span>亚扪：恨基督、恨恩典、恨召会</li>
+            <li><span class="num">2</span>摩押：把召会拖去与世界联结</li>
+            <li><span class="num">3</span>以东：未重生的旧人</li>
+            <li><span class="num">4</span>非利士：热心宗教者天然的人</li>
+            <li><span class="num">5</span>推罗：寻求属世财富</li>
+            <li><span class="num">6</span>西顿：刺人的荆棘和蒺藜</li>
+            <li><span class="num">7</span>埃及：向神独立</li>
+          </ul></details></li>
+      </ul>
+    </details>
+    <details open>
+      <summary class="lv1">贰　男孩子：与基督合作抵挡仇敌、引进国度</summary>
+      <ul>
+        <li><span class="num">一</span>成为男孩子的路：里面的人得加强，祷读那击杀的话，穿戴神的军装</li>
+        <li><span class="num">二</span>胜过他的三个因素：羔羊的血、见证的话、不爱魂生命</li>
+        <li><span class="num">三</span>亚比该：与争战的基督是一，在苦难中为神的国争战</li>
+        <li><span class="num">四</span>基甸和三百人：相调的一班得胜者</li>
+      </ul>
+    </details>
+    <details open>
+      <summary class="lv1">叁　初熟的果子与庄稼</summary>
+      <ul>
+        <li><span class="num">一</span>被提主要是为着神的享受，不是为着我们的快乐</li>
+        <li><span class="num">二</span>被提就是被带到主的同在中，所以今天要在祂的同在中</li>
+        <li><span class="num">三</span>被提的双重目的：打败仇敌（男孩子）和使神满足（初熟的果子）</li>
+        <li><span class="num">四</span>被提在于在神圣生命里成熟，借着与神同行</li>
+        <li><span class="num">五</span>庄稼：大体的信徒，较晚成熟，在大灾难末了被收割</li>
+      </ul>
+    </details>
+    <details open>
+      <summary class="lv1">肆　碧玉和其他宝石：变化的产品</summary>
+      <ul>
+        <li><span class="num">一</span>碧玉：神显出来的样子，彰显神</li>
+        <li><span class="num">二</span>其他宝石：基督荣美各方面的丰富，作根基</li>
+        <li><span class="num">三</span>借着审判、焚烧、涌流的灵，经过受苦、压力和十字架而被变化</li>
+        <li><span class="num">四</span>夸自己的软弱，使基督的能力覆庇</li>
+        <li><span class="num">五</span>在活石里长大，变化为宝石，成为新耶路撒冷</li>
+      </ul>
+    </details>
+  </div>
+  <p class="sans" style="text-align:center"><button class="tool" id="toggleAll" type="button">全部展开 / 收起</button></p>
+
+  <h3>五个象征一览</h3>
+  <div class="tbl"><table>
+    <tr><th>象征</th><th>经文</th><th>意义</th><th>功用</th></tr>
+    <tr><td><b>众星</b></td><td>启一20</td><td>忠信的信徒</td><td>在黑暗中发光，担负耶稣的活见证，作众召会的使者</td></tr>
+    <tr><td><b>男孩子</b></td><td>启十二1~11</td><td>与基督合作的得胜者</td><td>抵挡仇敌，引进神的国</td></tr>
+    <tr><td><b>初熟的果子</b></td><td>启十四1~5</td><td>最先成熟的早期得胜者</td><td>作神新鲜的享受，使神满足</td></tr>
+    <tr><td><b>庄稼</b></td><td>启十四14~16</td><td>大体的信徒</td><td>较晚成熟，在大灾难末了被收割</td></tr>
+    <tr><td><b>碧玉和宝石</b></td><td>启二一9~11、18~21</td><td>变化过的得胜信徒</td><td>彰显神，作神永远居所的根基</td></tr>
+  </table></div>
+</section>
+
+<!-- ================= 真理研读 ================= -->
+<section class="panel" id="b">
+  <h2>二、真理研读</h2>
+
+  <h3>壹　众星</h3>
+  <div class="key"><strong>耶稣的见证：</strong>就是使人看见耶稣再活一次。“耶稣的见证乃是预言的灵”（启十九10），这是整卷启示录的心脏和要素；灾难、敌基督、大妓女等都是次要的。这见证应当显在我们正常的为人生活里：职场、学校、社区，甚至在公园陪孩子玩耍时。</div>
+
+  <h4>1. 星的源头是基督 <span class="ref">民二四17，启二28，二二16</span></h4>
+  <ul>
+    <li>“必有一星从雅各而出”，这星就是基督。我们不可能离开基督而成为星。</li>
+    <li>基督也是给得胜信徒的赏赐，就是晨星。</li>
+    <li><b>星象家与犹太人的对比</b>（太二2~12）：犹太人有圣经知识，知道基督生在伯利恒，却无意寻找祂；星象家跟随星找到了祂。我们需要超越圣经字句的知识，进入主观的经历和应用里。</li>
+  </ul>
+
+  <h4>2. 活星与流荡的星</h4>
+  <div class="dwrap">
+  <svg class="d" viewBox="0 0 600 290" role="img" aria-label="活星与流荡的星">
+    <ellipse cx="190" cy="140" rx="150" ry="95" style="fill:none;stroke:var(--gold);stroke-width:1.5;stroke-dasharray:5 4"/>
+    <ellipse cx="190" cy="140" rx="95" ry="58" style="fill:none;stroke:var(--gold);stroke-width:1.2;stroke-dasharray:3 4;opacity:.7"/>
+    <text class="c" x="190" y="155" style="font-size:52px;fill:var(--gold)">★</text>
+    <text class="c b tg" x="190" y="180">基督这活星</text>
+    <text class="c" x="40" y="146" style="font-size:22px;fill:var(--gold)">★</text>
+    <text class="c" x="190" y="54" style="font-size:22px;fill:var(--gold)">★</text>
+    <text class="c" x="340" y="146" style="font-size:22px;fill:var(--gold)">★</text>
+    <text class="c" x="96" y="88" style="font-size:16px;fill:var(--gold)">★</text>
+    <text class="c" x="284" y="198" style="font-size:16px;fill:var(--gold)">★</text>
+    <text class="c" x="120" y="236" style="font-size:22px;fill:var(--gold)">★</text>
+    <text class="c b" x="190" y="262">众活星：从其轨道与神一同争战</text>
+    <text class="c sm" x="190" y="280">稳固在属天启示不变的真理上 · 士五20</text>
+    <path class="ln" d="M400 50 C440 20,430 90,470 70 S500 120,540 100" style="stroke-dasharray:4 4"/>
+    <path class="ln" d="M410 140 C450 110,470 180,500 150 S520 210,545 195" style="stroke-dasharray:4 4"/>
+    <text x="392" y="56" style="font-size:18px;fill:var(--muted)">★</text>
+    <text x="400" y="146" style="font-size:18px;fill:var(--muted)">★</text>
+    <rect x="500" y="215" width="92" height="44" rx="22" style="fill:#000;opacity:.75"/>
+    <text class="c tw sm" x="546" y="242" style="fill:#ddd">黑暗的幽冥</text>
+    <path class="ar" d="M545 195 V212"/>
+    <text class="c b" x="480" y="20" style="fill:var(--muted)">流荡的星 · 犹13</text>
+    <text class="c sm" x="470" y="282">制造分裂 · 属魂而没有灵（犹19）</text>
+  </svg>
+  </div>
+
+  <h4>3. 活星的六个特征</h4>
+  <div class="tbl"><table>
+    <tr><th>特征</th><th>经文</th><th>要点</th></tr>
+    <tr><td>跟随今日并即时的异象</td><td>徒二六16~18</td><td>不受传统、道理和神学的束缚，得着基督作活的异象，管制我们的生活</td></tr>
+    <tr><td>颂赞神，祝福神的子民</td><td>民二四9<br>创十二2~3<br>太十二34~37</td><td>积极说到召会的领受祝福，消极说到召会的将自己置于咒诅之下；“我们是谁？我们没有资格评论，但我们可以祝福”</td></tr>
+    <tr><td>留意申言者的话</td><td>彼后一19<br>启二28</td><td>如同留意照在暗处的灯，晨星就在心里出现；主借此使我们为祂的回来预备好</td></tr>
+    <tr><td>享受七倍加强的灵</td><td>启三1，四5，五6</td><td>为着神的建造加倍地活、加强地发光</td></tr>
+    <tr><td>作众召会的使者</td><td>启一20~二1<br>玛二7，三1~3</td><td>有耳听那灵向众召会说话；不只站讲台的弟兄，所有圣徒都能作使者；传输的是从基督而来新鲜的信息，不是自己的信息</td></tr>
+    <tr><td>心中定大志、设大谋</td><td>士五15~16、20、31<br>但十一32，太十三43</td><td>不内顾自己，望断以及于耶稣；从其轨道与神一同争战，“如日头出现，光辉烈烈”</td></tr>
+  </table></div>
+
+  <h4>4. 七种损毁召会的人 <span class="ref">结二五~三二，犹12~13、19</span></h4>
+  <div class="dwrap">
+  <svg class="d" viewBox="0 0 600 352" role="img" aria-label="以色列周围七国">
+    <path class="ln" d="M300 175 L300 56 M300 175 L115 85 M300 175 L490 110 M300 175 L100 180 M300 175 L490 240 M300 175 L115 280 M300 175 L300 294" style="stroke-dasharray:3 3"/>
+    <rect class="bG" x="225" y="140" width="150" height="70" rx="12"/>
+    <text class="c b tg big" x="300" y="170">以色列</text>
+    <text class="c sm" x="300" y="194">表征召会、神的子民</text>
+    <rect class="box" x="215" y="4" width="170" height="52" rx="8"/>
+    <text class="c b" x="300" y="26">西顿</text><text class="c sm" x="300" y="45">刺人的荆棘和蒺藜</text>
+    <rect class="box" x="30" y="59" width="170" height="52" rx="8"/>
+    <text class="c b" x="115" y="81">推罗</text><text class="c sm" x="115" y="100">寻求属世财富</text>
+    <rect class="box" x="405" y="84" width="170" height="52" rx="8"/>
+    <text class="c b" x="490" y="106">亚扪</text><text class="c sm" x="490" y="125">恨基督、恩典、召会</text>
+    <rect class="bA" x="15" y="154" width="170" height="52" rx="8"/>
+    <text class="c b ta" x="100" y="176">非利士 ⚠</text><text class="c sm" x="100" y="195">热心宗教的天然人</text>
+    <rect class="box" x="405" y="214" width="170" height="52" rx="8"/>
+    <text class="c b" x="490" y="236">摩押</text><text class="c sm" x="490" y="255">拖召会与世界联结</text>
+    <rect class="box" x="30" y="254" width="170" height="52" rx="8"/>
+    <text class="c b" x="115" y="276">埃及</text><text class="c sm" x="115" y="295">向神独立、倚靠自己</text>
+    <rect class="bA" x="215" y="294" width="170" height="52" rx="8"/>
+    <text class="c b ta" x="300" y="316">以东 ⚠</text><text class="c sm" x="300" y="335">未重生的旧人</text>
+  </svg>
+  <p class="cap">⚠ “以东人”和“非利士人”离我们最近，对召会生活造成最大的伤害</p>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>国</th><th>表征</th><th>经文</th><th>补充</th></tr>
+    <tr><td>亚扪</td><td>恨基督、恨神的恩典、恨召会的人</td><td>结二五3</td><td>圣所被亵渎、美地荒凉、犹大家被迁徙时甚为高兴</td></tr>
+    <tr><td>摩押</td><td>想把召会拖去与世界联结的人</td><td>结二五8</td><td>亚扪和摩押出于罗得的不正常关系；传福音要顾到正确的源头，不搞花样，不效法世界和基督教的“成功案例”</td></tr>
+    <tr><td>以东</td><td>未重生的旧人</td><td>结二五12</td><td>以扫的后裔，与以色列是堂兄弟，充满恨，伺机报复</td></tr>
+    <tr><td>非利士</td><td>热心宗教者天然的人</td><td>结二五15</td><td>住得最近，与以色列人调在一起</td></tr>
+    <tr><td>推罗</td><td>寻求属世财富、不关心神权益的人</td><td>结二六2</td><td rowspan="2">推罗和西顿是一组：爱世界、在意钱财，就成了荆棘，挤住道的生长（太十三22）</td></tr>
+    <tr><td>西顿</td><td>刺人的荆棘和蒺藜</td><td>结二八21、24</td></tr>
+    <tr><td>埃及</td><td>向神独立的人</td><td>结二九2~9</td><td>运用天然智慧、发展天然资源，成为别人供应的来源</td></tr>
+  </table></div>
+  <div class="card">
+    <p><b>两点提醒：</b></p>
+    <ol>
+      <li><b>不是要彼此鉴别。</b>不是猜测哪位弟兄是流荡的星，乃要彼此是一，单纯地享受主。</li>
+      <li><b>毁坏神殿不一定是刻意的。</b>只要在召会生活里凭天然的人行事、倚靠自己的才干建造，就是毁坏神的殿（林前三17）。要用金、银、宝石建造，不用木、草、禾秸。</li>
+    </ol>
+    <p><b>李弟兄爱心的话：</b>“你若珍赏我所释放的真理，我感谢主；但你若欣赏我，那是错误的。……与众圣徒是一才是对的。”</p>
+  </div>
+
+  <h3>贰　男孩子</h3>
+  <h4>1. 成为男孩子的路 <span class="ref">弗三16、18，六10~11、17~18</span></h4>
+  <div class="flow sans">
+    <span>里面的人得加强</span><i>→</i><span>经历基督的丰富</span><i>→</i><span>祷读那击杀的话</span><i>→</i><span class="hl">穿戴神的军装，成为刚强</span>
+  </div>
+  <p>能否成为男孩子，全在于我们对基督有多少饥渴；穿戴神的军装，就是穿上包罗万有的基督。</p>
+
+  <h4>2. 胜过撒但的三个因素 <span class="ref">启十二11</span></h4>
+  <div class="dwrap">
+  <svg class="d" viewBox="0 0 600 230" role="img" aria-label="胜过撒但的三个因素">
+    <rect class="bA" x="150" y="10" width="300" height="46" rx="10"/>
+    <text class="c b ta big" x="300" y="40">弟兄们胜过那控告者</text>
+    <path class="ar" d="M250 56 L110 92"/><path class="ar" d="M300 56 V92"/><path class="ar" d="M350 56 L490 92"/>
+    <rect class="box" x="20" y="94" width="180" height="120" rx="10"/>
+    <text class="c b big" x="110" y="124">羔羊的血</text>
+    <text class="c sm" x="110" y="150">洗净我们一切的罪</text>
+    <text class="c sm" x="110" y="170">约壹一7</text>
+    <text class="c sm" x="110" y="196">对付控告</text>
+    <rect class="box" x="210" y="94" width="180" height="120" rx="10"/>
+    <text class="c b big" x="300" y="124">见证的话</text>
+    <text class="c sm" x="300" y="150">宣告基督得胜的神圣事实</text>
+    <text class="c sm" x="300" y="170">林前十二3，林后四13</text>
+    <text class="c sm" x="300" y="196">向撒但讲道</text>
+    <rect class="box" x="400" y="94" width="180" height="120" rx="10"/>
+    <text class="c b big" x="490" y="124">不爱魂生命</text>
+    <text class="c sm" x="490" y="150">拣选爱主到极点</text>
+    <text class="c sm" x="490" y="170">虽至于死</text>
+    <text class="c sm" x="490" y="196">一点不凭己而活</text>
+  </svg>
+  </div>
+  <div class="quote">“撒但，你不知道你已经被钉在十字架上了么？你已经受了审判，你的定命就是火湖！”<span class="ref">——启示录生命读经</span><br>我们不是见证个人的好坏成败，乃是见证祂的血洗净我们一切的罪。</div>
+
+  <h4>3. 两个预表</h4>
+  <div class="two">
+    <div class="card">
+      <p><b>亚比该</b> <span class="ref">撒上二五</span></p>
+      <p>预表与争战的基督是一，在苦难当中为神的国争战的召会。</p>
+      <ul>
+        <li><b>拿八（愚顽）：</b>预表旧人，在大卫缺乏时藐视、拒绝、反对他。</li>
+        <li><b>拿八被击倒：</b>弃绝基督的败坏性情被击倒，我们就成为基督的配偶，在苦难中跟从祂（启一9）。</li>
+        <li>大卫还没有作王，亚比该却知道他才是王。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p><b>基甸和三百人</b> <span class="ref">士六~八</span></p>
+      <p>表征相调的一班得胜者，与基督一同争战带进祂的国。</p>
+      <ul>
+        <li><b>32,000 → 300：</b>得胜不在于人多，乃在于认识神。</li>
+        <li><b>用手捧水舔：</b>愿意牺牲自己的权益和安适。</li>
+        <li><b>全体追赶并收成：</b>我们得胜，全体复兴。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="key"><strong>神拣选得胜者的三个要求：</strong>① 绝对为着神的荣耀　② 无所畏惧　③ 让十字架对付己</div>
+  <div class="card">
+    <p><b>蛇怎样成了大龙？</b>神命定蛇终身吃土（创三14），人是尘土造的（二7）。历代以来蛇吞吃了许多人，就扩大成了一条大龙（启十二9；彼前五8）。我们能有分于男孩子，把大龙摔下去，这是何等的特权！</p>
+  </div>
+
+  <h3>叁　初熟的果子与庄稼</h3>
+  <h4>1. 被提的意义</h4>
+  <ul>
+    <li><b>主要是为着神的享受</b>，不是为着我们的快乐，乃是为着神定旨的成就（启十二5，十四4，十九7）。不要太注意自己是否被提，乃要专注于主，用上好的爱来爱祂。</li>
+    <li><b>被提就是被带到主的同在中</b>，所以今天就必须在祂的同在中，与主相近相亲（林后二10，四6~7）。</li>
+  </ul>
+
+  <h4>2. 被提的双重目的</h4>
+  <div class="dwrap">
+  <svg class="d" viewBox="0 0 600 300" role="img" aria-label="被提的双重目的">
+    <rect class="bB" x="200" y="10" width="200" height="46" rx="23"/>
+    <text class="c b tb big" x="300" y="40">得胜者的被提</text>
+    <path class="ar" d="M250 56 L150 92"/><path class="arA" d="M350 56 L450 92"/>
+    <rect class="box" x="20" y="94" width="260" height="140" rx="12"/>
+    <text class="c b big" x="150" y="124">① 打败仇敌</text>
+    <text class="c b" x="150" y="152">男孩子</text>
+    <text class="c sm" x="150" y="176">被提到神和祂的宝座那里</text>
+    <text class="c sm" x="150" y="196">封住控告者的口</text>
+    <text class="c sm" x="150" y="216">启十二5、7~11</text>
+    <rect class="bA" x="320" y="94" width="260" height="140" rx="12"/>
+    <text class="c b big ta" x="450" y="124">② 使神满足</text>
+    <text class="c b" x="450" y="152">初熟的果子</text>
+    <text class="c sm" x="450" y="176">被提到锡安神的殿中</text>
+    <text class="c sm" x="450" y="196">作神新鲜的享受，解神的饥渴</text>
+    <text class="c sm" x="450" y="216">启十四1、4 · 出二三19</text>
+    <text class="c b ta" x="450" y="84" style="font-size:13px">神更需要</text>
+    <rect class="bG" x="120" y="250" width="360" height="40" rx="20"/>
+    <text class="c b" x="300" y="276">关键：在神圣生命里成熟 ← 与神同行（创五24）</text>
+  </svg>
+  </div>
+
+  <h4>3. 被提在于成熟，成熟在于与神同行 <span class="ref">创五22~24，来十一5~6</span></h4>
+  <p>“以诺与神同行，神将他取去”，这是圣经头一次提到被提，为被提立下原则：被提就是与神同行。以神为中心和一切，照着祂的启示和带领作一切事。不是只在主日想到祂，上班、照顾儿女时都与祂同行。</p>
+  <div class="card">
+    <p><b>被提的五个条件</b></p>
+    <ol>
+      <li>有祷告的灵，不住地祷告 <span class="ref">路二一36</span></li>
+      <li>儆醒预备 <span class="ref">可十三34~35</span></li>
+      <li>爱主的显现（不必担心自己有没有预备好）<span class="ref">提后四8</span></li>
+      <li>遵守主忍耐的话 <span class="ref">启三10</span></li>
+      <li>守住主的工作，不作自己的工 <span class="ref">启二26</span></li>
+    </ol>
+  </div>
+
+  <h4>4. 三种得胜者与庄稼的比较</h4>
+  <div class="tbl"><table>
+    <tr><th></th><th>男孩子</th><th>初熟的果子</th><th>庄稼</th></tr>
+    <tr><td><b>经文</b></td><td>启十二5~11</td><td>启十四1~5</td><td>启十四14~16</td></tr>
+    <tr><td><b>身份</b></td><td>得胜者（严格说是已殉道的）</td><td>早期得胜者，最先成熟</td><td>大体的信徒，较晚成熟</td></tr>
+    <tr><td><b>时间</b></td><td>大灾难以前</td><td>大灾难以前</td><td>大灾难末了</td></tr>
+    <tr><td><b>去处</b></td><td>神的宝座</td><td>天上的锡安山</td><td>收割者基督坐白云回来时收割</td></tr>
+    <tr><td><b>目的</b></td><td>与仇敌争战</td><td>使神满足</td><td>—</td></tr>
+  </table></div>
+  <p class="sans" style="font-size:14px;color:var(--muted)">就着构成说，男孩子和初熟果子的原则可以相互应用，都是有分于对付神仇敌的人。</p>
+
+  <h3>肆　碧玉和其他宝石</h3>
+  <div class="key"><strong>宝石不是受造的，乃是变化过的产品。</strong>宝石说出主在我们身上变化的工作。</div>
+  <div class="dwrap">
+  <svg class="d" viewBox="0 0 600 300" role="img" aria-label="变化为宝石的过程">
+    <rect class="bM" x="10" y="60" width="140" height="110" rx="12"/>
+    <text class="c b big" x="80" y="104" style="fill:var(--muted)">堕落的人</text>
+    <text class="c sm" x="80" y="130">天然 · 独立</text>
+    <path class="arA" d="M154 115 H196"/>
+    <rect class="bA" x="200" y="20" width="200" height="190" rx="12"/>
+    <text class="c b ta" x="300" y="46">主灵的工作</text>
+    <text class="c" x="300" y="74">审判的灵 · 赛四4</text>
+    <text class="c" x="300" y="98">焚烧的灵 · 赛四4</text>
+    <text class="c" x="300" y="122">涌流的灵 · 约四14</text>
+    <path class="ln" d="M220 136 H380"/>
+    <text class="c sm" x="300" y="158">受苦 · 消耗的压力</text>
+    <text class="c sm" x="300" y="178">十字架的杀死（林后一8~9）</text>
+    <text class="c sm" x="300" y="198">高热高压，如同钻石的形成</text>
+    <path class="arG" d="M404 115 H446"/>
+    <polygon points="520,50 575,85 560,150 480,150 465,85" class="bG"/>
+    <polygon points="520,50 545,85 520,150 495,85" style="fill:var(--gold);opacity:.25"/>
+    <text class="c b big tg" x="520" y="178">宝石</text>
+    <text class="c sm" x="520" y="198">在活石里长大</text>
+    <rect class="bB" x="60" y="230" width="230" height="58" rx="10"/>
+    <text class="c b tb" x="175" y="254">碧玉 · 神显出来的样子</text>
+    <text class="c sm" x="175" y="276">城墙与光 · 彰显神（启四3，二一11）</text>
+    <rect class="bB" x="310" y="230" width="230" height="58" rx="10"/>
+    <text class="c b tb" x="425" y="254">其他宝石 · 作根基</text>
+    <text class="c sm" x="425" y="276">基督荣美各方面的丰富（二一19~20）</text>
+    <path class="ln" d="M520 208 V222 M175 222 H520 M175 222 V230 M425 222 V230"/>
+  </svg>
+  <p class="cap">变化的结局：三一神被作到我们里面，与我们构造在一起，成为新耶路撒冷</p>
+  </div>
+  <h4>1. 夸自己的软弱 <span class="ref">林后十二7~9，十一30</span></h4>
+  <ul>
+    <li>年轻时希望自己刚强有能力；经过失败和软弱，才领悟保罗说“我极其喜欢夸我的软弱”的意思。</li>
+    <li>天然的人都是独立的。借着软弱，我们蒙拯救脱离独立，学习<b>生命树倚靠的功课</b>：“我不过是个软弱、缺乏的人，我需要主。”</li>
+    <li>经过苦难不要以为奇怪（彼前四12），祂的恩典和爱会扶持我们。</li>
+  </ul>
+  <h4>2. 终极的完成 <span class="ref">彼前二4，弗一6，启二一18~21</span></h4>
+  <div class="key">这是训练的第三句标语：我们借着在基督这活石里，在神圣的生命中长大，变化为宝石；三一神就被作到我们里面，并与我们构造在一起，使我们成为新耶路撒冷，作为<b>整本圣经的总结</b>，并作为<b>给整个宇宙的福音</b>。</div>
+</section>
+
+<!-- ================= 负担应用 ================= -->
+<section class="panel" id="c">
+  <h2>三、负担与应用</h2>
+
+  <h3>负担：三句核心话</h3>
+  <div class="key">
+    <p><strong>①</strong> 这些象征指明我们正在往哪里去：今天作发光的星，至终成为新耶路撒冷的宝石。</p>
+    <p><strong>②</strong> 担负耶稣的活见证，就是让人在我们身上看见耶稣再活一次。</p>
+    <p><strong>③</strong> 得胜是神经纶中神奇的平常事，该是每个信徒正常的情形。</p>
+  </div>
+  <div class="prayer">“主啊，我的存在就是为此，你创造我正是为此。主啊，使我成为这样的人，过这样的生活。这就是我人生的意义，也是我基督徒生活的意义，更是我召会生活的意义。”</div>
+
+  <h3>应用一：作发光的星</h3>
+  <div class="tbl"><table>
+    <tr><th>操练</th><th>具体作法</th></tr>
+    <tr><td><b>说祝福的话</b></td><td>不评论神的子民和聚会的情形，在信心里说他们的好话；这是对自己重大的保护</td></tr>
+    <tr><td><b>留意话语</b></td><td>不只得着知识，求主把话作到里面：“使这些话对我成为真实的”</td></tr>
+    <tr><td><b>作使者</b></td><td>不被动地认为责任是别人的；每人都可以把从主来的新鲜信息带给圣徒</td></tr>
+    <tr><td><b>定大志</b></td><td>不被自订的标准打岔，不内顾，望断以及于耶稣</td></tr>
+    <tr><td><b>日常的见证</b></td><td>在职场、学校、社区、公园里，让人看见耶稣再活一次</td></tr>
+  </table></div>
+  <div class="prayer">“哦，神七灵，我恳求，愿你工作得成就！将我鉴察并焚烧，为着召会的建造。”<span class="ref">——补充本诗歌一〇二首</span></div>
+
+  <h3>应用二：蒙保守，不成为流荡的星</h3>
+  <div class="card">
+    <ul>
+      <li><b>珍赏真理，不跟随人：</b>不因欣赏某位同工而与他特别是一，乃与众圣徒是一。</li>
+      <li><b>传福音顾到源头：</b>不搞花样，不借用世界或基督教的“成功方法”，免得生出“摩押人”。真正的结果子在于神的祝福。</li>
+      <li><b>缺少的是死，不是方法：</b>“我们所缺少的是‘落在地里死了’，而不是方法的改良。”（约十二24）</li>
+      <li><b>对付旧人和天然人：</b>以东和非利士离我们最近，只有借着十字架才有复活。</li>
+      <li><b>不爱世界钱财：</b>免得成为挤住生命生长的荆棘。</li>
+      <li><b>学习倚靠：</b>不作向神独立的埃及人。</li>
+    </ul>
+  </div>
+
+  <h3>应用三：作男孩子</h3>
+  <div class="card">
+    <ul>
+      <li>对基督饥渴，每天祷读话，穿上包罗万有的基督。</li>
+      <li>受控告时，不看自己的好坏，宣告血的功效和基督得胜的事实，向撒但讲道。</li>
+      <li>在小事上像三百人那样，牺牲个人的安适和权益。</li>
+    </ul>
+  </div>
+  <div class="prayer">“主啊，我受造就是为了成为男孩子。这话不是为着别人，乃是为着我。我愿意成为这样的人。”</div>
+
+  <h3>应用四：预备好作初熟的果子</h3>
+  <div class="card">
+    <ul>
+      <li><b>转移焦点：</b>不问“我能不能被提”，而是用上好的爱来爱主，使祂满足。</li>
+      <li><b>与神同行：</b>不是只在主日想到祂，上班、照顾孩子时都把神加进来。</li>
+      <li><b>对照五个条件：</b>不住祷告、儆醒预备、爱主显现、遵守忍耐的话、守住主的工作。</li>
+    </ul>
+  </div>
+
+  <h3>应用五：在变化中被作成宝石</h3>
+  <div class="card">
+    <ul>
+      <li>受苦、压力临到时，不以为奇怪，那是成为宝石所必需的高热高压。</li>
+      <li>失败软弱时，学习夸自己的软弱，让基督的能力覆庇。</li>
+      <li>宝贝主在自己身上变化的工作。</li>
+    </ul>
+  </div>
+
+  <h3>按不同对象应用</h3>
+  <div class="tbl"><table>
+    <tr><th>对象</th><th>本篇的提醒</th></tr>
+    <tr><td><b>青年人</b></td><td>“年长的可以被提，我还年轻”是错误的观念；成为基甸的三百人，是比特种部队更高的呼召</td></tr>
+    <tr><td><b>在职圣徒</b></td><td>在职场作发光的星；警惕推罗、西顿，不让钱财的迷惑挤住道</td></tr>
+    <tr><td><b>父母</b></td><td>照顾儿女时与神同行，在家中让孩子看见耶稣再活一次</td></tr>
+    <tr><td><b>服事者</b></td><td>不作吸引人跟随自己的工；传输基督新鲜的信息，不是自己的信息</td></tr>
+    <tr><td><b>资深圣徒</b></td><td>“我们是谁？”放下评论的资格，作祝福神子民的人</td></tr>
+  </table></div>
+
+  <h3>小组交通问题</h3>
+  <ol class="qlist">
+    <li>本篇的象征和第五篇（活石和羊）有什么不同？这对你的方向感有什么帮助？</li>
+    <li>“担负耶稣的活见证”在你的工作、学校或家庭里是什么样子？</li>
+    <li>为什么说祝福神的子民就是把自己摆在神的祝福之下？你最近怎样说到召会？</li>
+    <li>星象家和耶路撒冷的犹太人有什么对比？我们怎样超越圣经字句的知识？</li>
+    <li>七国中，哪一种离你最近？为什么说以东和非利士伤害最大？</li>
+    <li>启十二11 的三个因素中，你最需要加强哪一个？</li>
+    <li>为什么说被提主要是为着神的享受？这怎样改变你看被提的角度？</li>
+    <li>宝石的形成和你最近经历的压力有什么关系？你怎样学习夸自己的软弱？</li>
+  </ol>
+
+  <h3>背诵经节 <button class="tool sans" id="reciteBtn" type="button">背诵模式</button></h3>
+  <div id="verses">
+    <div class="verse"><b>启一20</b><span class="vt">论到你所看见在我右手中的七星，和七个金灯台的奥秘：那七星就是七个召会的使者，七灯台就是七个召会。</span></div>
+    <div class="verse"><b>彼后一19</b><span class="vt">我们并有申言者更确定的话，你们留意这话，如同留意照在暗处的灯，直等到天发亮，晨星在你们心里出现，你们就作得好了。</span></div>
+    <div class="verse"><b>启十二11</b><span class="vt">弟兄们胜过他，是因羔羊的血，并因自己所见证的话，他们虽至于死，也不爱自己的魂生命。</span></div>
+    <div class="verse"><b>创五24</b><span class="vt">以诺与神同行，神将他取去，他就不在世了。</span></div>
+    <div class="verse"><b>林后十二9</b><span class="vt">祂对我说，我的恩典够你用的，因为我的能力，是在软弱中显得完全。所以我极其喜欢夸我的软弱，好叫基督的能力覆庇我。</span></div>
+    <div class="verse"><b>士五31下</b><span class="vt">愿爱你的人如日头出现，光辉烈烈。</span></div>
+  </div>
+  <p class="sans" style="color:var(--muted);font-size:14px">背诵模式下点击经文可显示 / 隐藏。经文文字请以恢复本原文为准。</p>
+</section>
+
+</main>
+
+<footer class="sans">夏季训练第十一篇 · 学习材料 · 依据纲目与信息内容整理</footer>
+
+<button class="toTop" type="button" aria-label="回到顶部" onclick="window.scrollTo({top:0})">↑</button>
+
+<script>
+(function(){
+  var tabs=document.querySelectorAll('nav.tabs button');
+  function show(id){
+    tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false')});
+    document.querySelectorAll('section.panel').forEach(function(s){s.classList.toggle('active',s.id===id)});
+    try{localStorage.setItem('w11tab',id)}catch(e){}
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab);
+    var nav=document.querySelector('nav.tabs');window.scrollTo({top:nav.offsetTop})})});
+  try{var t=localStorage.getItem('w11tab');if(t&&document.getElementById(t))show(t)}catch(e){}
+
+  var root=document.documentElement,btn=document.getElementById('themeBtn');
+  function isDark(){var a=root.getAttribute('data-theme');if(a)return a==='dark';return matchMedia('(prefers-color-scheme: dark)').matches}
+  function label(){btn.textContent=isDark()?'浅色':'深色'}
+  try{var th=localStorage.getItem('w10theme');if(th)root.setAttribute('data-theme',th)}catch(e){}
+  label();
+  btn.addEventListener('click',function(){var n=isDark()?'light':'dark';root.setAttribute('data-theme',n);
+    try{localStorage.setItem('w10theme',n)}catch(e){}label()});
+
+  var open=false;
+  document.getElementById('toggleAll').addEventListener('click',function(){
+    open=!open;document.querySelectorAll('.outline details').forEach(function(d){d.open=open})});
+
+  var recite=false;
+  document.getElementById('reciteBtn').addEventListener('click',function(){
+    recite=!recite;this.textContent=recite?'显示全部':'背诵模式';
+    document.querySelectorAll('.verse').forEach(function(v){v.classList.toggle('hide-text',recite);
+      v.querySelector('.vt').classList.remove('show')})});
+  document.querySelectorAll('.verse .vt').forEach(function(s){s.addEventListener('click',function(){
+    if(s.parentNode.classList.contains('hide-text'))s.classList.toggle('show')})});
+})();
+</script>
+</body>
+</html>
